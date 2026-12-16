@@ -1,0 +1,26 @@
+name: data
+on:
+  push:
+    paths: ["data/**.dvc", ".dvc/config", ".github/workflows/data.yml"]
+  workflow_dispatch:
+
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install "dvc[s3]==3.67.1"
+      - name: Pull the data from DagsHub
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DAGSHUB_TOKEN }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DAGSHUB_TOKEN }}
+        run: dvc pull
+      - name: Same bytes as the pointer
+        run: |
+          ls -lh data/raw/
+          MD5=$(awk '/md5:/{print $3}' data/raw/loans_big.csv.dvc)
+          echo "$MD5  data/raw/loans_big.csv" | md5sum -c -
