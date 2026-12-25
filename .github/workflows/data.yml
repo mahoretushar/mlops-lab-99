@@ -13,11 +13,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install "dvc[s3]==3.67.1"
-      - name: Pull the data from DagsHub
+      - run: pip install "dvc[azure]==3.67.1"
+      - name: Pull the data from Azure
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.DAGSHUB_TOKEN }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.DAGSHUB_TOKEN }}
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
         run: dvc pull
       - name: Same bytes as the pointer
         run: |
